@@ -10,6 +10,8 @@
     "typecheck": "pnpm build:ui && pnpm -r typecheck",
     "test": "pnpm --filter @yosefschwartz/ui test && pnpm build && pnpm --filter docs test",
     "deploy": "pnpm build:ui && pnpm --filter docs run deploy",
+    "ci:build": "pnpm --filter @yosefschwartz/ui test && pnpm build:ui && pnpm --filter docs build:worker",
+    "ci:deploy": "pnpm --filter docs exec wrangler deploy",
     "release": "pnpm test && pnpm --filter @yosefschwartz/ui publish"
   },
   "license": "MIT"

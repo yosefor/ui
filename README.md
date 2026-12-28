@@ -40,12 +40,13 @@ pnpm install
 pnpm dev        # the docs, at http://localhost:3000
 pnpm test       # unit tests, then the docs in a real browser
 pnpm typecheck
-pnpm run deploy # the docs, to ui.yosefschwartz.com
 pnpm release    # tests, then publishes the package to npm
 ```
 
 - `packages/ui`: the package.
 - `apps/docs`: the docs and demos, which use the built package.
+
+Pushing to `main` runs the unit tests, then deploys the docs to [ui.yosefschwartz.com](https://ui.yosefschwartz.com). Cloudflare does it, with `ci:build` and `ci:deploy` from `package.json`. `pnpm run deploy` does it by hand.
 
 The first browser test run needs `pnpm --filter docs exec playwright install chromium`.
 
