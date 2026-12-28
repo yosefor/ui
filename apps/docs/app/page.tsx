@@ -30,8 +30,8 @@ export default function Home() {
               </td>
               <td>
                 <code>@yosefschwartz/ui/table</code>
+                <span>Sorts and filters from its column names, in the browser.</span>
               </td>
-              <td>Sorts and filters from its column names, in the browser.</td>
             </tr>
             <tr>
               <td>
@@ -39,8 +39,8 @@ export default function Home() {
               </td>
               <td>
                 <code>@yosefschwartz/ui/next</code>
+                <span>The same table for a Next.js server page, with the view in the URL.</span>
               </td>
-              <td>The same table for a Next.js server page, with the view in the URL.</td>
             </tr>
             <tr>
               <td>
@@ -48,8 +48,8 @@ export default function Home() {
               </td>
               <td>
                 <code>@yosefschwartz/ui/dropdown</code>
+                <span>A thin control that picks one option, and searches a long list.</span>
               </td>
-              <td>A thin control that picks one option, and searches a long list.</td>
             </tr>
           </tbody>
         </table>

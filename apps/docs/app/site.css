@@ -40,7 +40,10 @@ main {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
   padding-block: 1.25rem;
+  white-space: nowrap;
 }
 
 .site-header a {
@@ -151,6 +154,11 @@ pre {
   height: 0.5rem;
   border-radius: 50%;
   background: var(--dot);
+}
+
+.props td > code + span {
+  display: block;
+  color: var(--muted);
 }
 
 .nowrap {
