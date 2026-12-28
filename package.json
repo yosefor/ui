@@ -1,0 +1,16 @@
+{
+  "name": "ui-library",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "pnpm build:ui && pnpm --parallel dev",
+    "build": "pnpm build:ui && pnpm --filter docs build",
+    "build:ui": "pnpm --filter @yosefschwartz/ui build",
+    "typecheck": "pnpm build:ui && pnpm -r typecheck",
+    "test": "pnpm --filter @yosefschwartz/ui test && pnpm build && pnpm --filter docs test",
+    "deploy": "pnpm build:ui && pnpm --filter docs run deploy",
+    "release": "pnpm test && pnpm --filter @yosefschwartz/ui publish"
+  },
+  "license": "MIT"
+}

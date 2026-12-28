@@ -1,0 +1,580 @@
+/* Same order as Tailwind's, so an app's utilities win over these whichever
+   file is loaded first. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Theme it by setting --ys-* on :root, or on any element around a component. */
+  .ys-table-root,
+  .ys-menu,
+  .ys-dropdown {
+    --_bg: var(--ys-background, #fff);
+    --_text: var(--ys-foreground, #102b52);
+    --_muted: var(--ys-muted, #5b7089);
+    --_border: var(--ys-border, #dce4ee);
+    --_head: var(--ys-header, #f8fafc);
+    --_hover: var(--ys-hover, #edf3fa);
+    --_accent: var(--ys-accent, #2967aa);
+    --_on-accent: var(--ys-accent-foreground, #fff);
+    --_radius: var(--ys-radius, 0.75rem);
+    color: var(--_text);
+    box-sizing: border-box;
+  }
+
+  :is(.dark, [data-theme="dark"]) :is(.ys-table-root, .ys-menu, .ys-dropdown) {
+    --_bg: var(--ys-background, #131a24);
+    --_text: var(--ys-foreground, #e4ebf4);
+    --_muted: var(--ys-muted, #96a7bc);
+    --_border: var(--ys-border, #2a3546);
+    --_head: var(--ys-header, #18212d);
+    --_hover: var(--ys-hover, #223044);
+    --_accent: var(--ys-accent, #7db4ee);
+    --_on-accent: var(--ys-accent-foreground, #0d1622);
+  }
+
+  .ys-table-root *,
+  .ys-menu *,
+  .ys-dropdown * {
+    box-sizing: border-box;
+  }
+
+  :is(.ys-table-root, .ys-menu) :is(button, input) {
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+
+  :is(.ys-table-root, .ys-menu) button {
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  :is(.ys-table-root, .ys-menu) :is(button, a, input):focus-visible {
+    outline: 2px solid var(--_accent);
+    outline-offset: 1px;
+  }
+
+  /* ---- The table */
+
+  .ys-table-note {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--_muted);
+  }
+
+  .ys-table-note:not(:empty) {
+    margin-bottom: 0.75rem;
+  }
+
+  .ys-table-root .ys-link {
+    padding: 0;
+    font-weight: 600;
+    color: var(--_accent);
+    text-decoration: none;
+  }
+
+  .ys-table-root .ys-link:hover {
+    text-decoration: underline;
+  }
+
+  .ys-table-frame {
+    overflow-x: auto;
+    border: 1px solid var(--_border);
+    border-radius: var(--_radius);
+    background: var(--_bg);
+  }
+
+  .ys-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-align: start;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ys-table :is(th, td) {
+    padding: 0.75rem 1rem;
+    text-align: start;
+  }
+
+  .ys-table :is(th, td)[data-align="end"] {
+    text-align: end;
+  }
+
+  .ys-table th {
+    background: var(--_head);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--_muted);
+  }
+
+  .ys-table tbody tr {
+    border-top: 1px solid var(--_border);
+  }
+
+  .ys-table tbody tr:hover {
+    background: var(--_head);
+  }
+
+  .ys-table .ys-table-empty {
+    padding-block: 2.5rem;
+    text-align: center;
+    color: var(--_muted);
+  }
+
+  /* ---- A column's name */
+
+  .ys-table .ys-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: -0.25rem -0.5rem;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-radius: calc(var(--_radius) * 0.5);
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .ys-table .ys-head:is(:hover, [aria-expanded="true"]) {
+    background: var(--_hover);
+    color: var(--_text);
+  }
+
+  .ys-table .ys-head[data-active="true"] {
+    color: var(--_accent);
+  }
+
+  .ys-icon {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .ys-icon[data-faint="true"] {
+    opacity: 0.6;
+  }
+
+  /* ---- Its menu */
+
+  .ys-menu {
+    position: fixed;
+    inset: auto;
+    width: 15rem;
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+    margin: 0;
+    padding: 0.375rem;
+    overflow-y: auto;
+    border: 1px solid var(--_border);
+    border-radius: var(--_radius);
+    background: var(--_bg);
+    box-shadow: 0 12px 32px rgb(10 30 60 / 0.16);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+    text-align: start;
+    white-space: normal;
+  }
+
+  .ys-menu section + section {
+    margin-top: 0.375rem;
+    padding-top: 0.375rem;
+    border-top: 1px solid var(--_border);
+  }
+
+  .ys-menu-heading {
+    margin: 0;
+    padding: 0.375rem 0.625rem 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1rem;
+    color: var(--_muted);
+  }
+
+  .ys-menu .ys-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.4375rem 0.625rem;
+    border-radius: calc(var(--_radius) * 0.6);
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .ys-menu .ys-menu-item:hover {
+    background: var(--_hover);
+  }
+
+  .ys-menu .ys-menu-item:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .ys-menu .ys-menu-item[aria-pressed="true"] {
+    font-weight: 600;
+  }
+
+  .ys-menu-item .ys-icon {
+    color: var(--_accent);
+  }
+
+  .ys-menu .ys-menu-clear {
+    font-weight: 600;
+    color: var(--_accent);
+  }
+
+  .ys-menu-list {
+    max-height: 16rem;
+    overflow-y: auto;
+  }
+
+  .ys-menu-hint {
+    margin: 0;
+    padding: 0.4375rem 0.625rem;
+    color: var(--_muted);
+  }
+
+  .ys-menu-field {
+    padding: 0.125rem 0.375rem 0.375rem;
+  }
+
+  .ys-menu .ys-input {
+    display: block;
+    width: 100%;
+    height: 2.25rem;
+    padding: 0 0.625rem;
+    border: 1px solid var(--_border);
+    border-radius: calc(var(--_radius) * 0.6);
+    background: var(--_bg);
+  }
+
+  .ys-menu .ys-input::placeholder {
+    color: var(--_muted);
+  }
+
+  .ys-range {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .ys-range-box {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.75rem;
+    color: var(--_muted);
+  }
+
+  .ys-range-input {
+    position: relative;
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 0.8125rem;
+  }
+
+  .ys-range-input > span {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0.625rem;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .ys-menu .ys-range-input .ys-input {
+    color: var(--_text);
+    appearance: textfield;
+  }
+
+  .ys-menu .ys-input[data-unit] {
+    padding-inline-end: 1.75rem;
+  }
+
+  .ys-range-input ::-webkit-inner-spin-button {
+    display: none;
+  }
+
+  .ys-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-top: 0.625rem;
+  }
+
+  .ys-menu .ys-chip {
+    padding: 0.1875rem 0.625rem;
+    border: 1px solid var(--_border);
+    border-radius: 99px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1rem;
+  }
+
+  .ys-menu .ys-chip:hover {
+    background: var(--_hover);
+  }
+
+  .ys-menu .ys-chip[aria-pressed="true"] {
+    border-color: var(--_accent);
+    background: var(--_accent);
+    color: var(--_on-accent);
+  }
+
+  /* 16px on a phone, or iOS zooms the page in on focus. */
+  @media (pointer: coarse) {
+    .ys-menu .ys-input {
+      font-size: 1rem;
+    }
+  }
+
+  /* ---- A dropdown */
+
+  /* As wide as its longest option, so picking one never moves what's beside it.
+     The text, the options under it, and the marks at their ends share two edges. */
+  .ys-dropdown {
+    --_row: 1.625rem;
+    --_edge: 0.6875rem;
+    --_mark: 0.875rem;
+    --_corner: calc(var(--_radius) * 0.5);
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    height: 1.75rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .ys-dropdown-size {
+    display: grid;
+    padding-inline: var(--_edge) calc(var(--_edge) + var(--_mark) + 0.5rem);
+    overflow: hidden;
+    white-space: nowrap;
+    visibility: hidden;
+  }
+
+  .ys-dropdown[data-search="true"] .ys-dropdown-size {
+    min-width: 9rem;
+  }
+
+  .ys-dropdown .ys-dropdown-box {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding-block: 0;
+    padding-inline: calc(var(--_edge) - 1px) calc(var(--_edge) + var(--_mark) + 0.5rem - 1px);
+    border: 1px solid var(--_border);
+    border-radius: var(--_corner);
+    outline: 2px solid transparent;
+    background: var(--_bg);
+    font: inherit;
+    /* An input centers its font's own height, whatever its line height. This
+       puts a button's text, and what finishes a word, on the same line. */
+    line-height: normal;
+    letter-spacing: inherit;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    color: var(--_text);
+    cursor: pointer;
+    transition: border-color 120ms, box-shadow 120ms;
+  }
+
+  .ys-dropdown .ys-dropdown-box:hover {
+    border-color: color-mix(in srgb, var(--_muted) 55%, var(--_border));
+  }
+
+  .ys-dropdown .ys-dropdown-box:is(:focus-visible, [aria-expanded="true"]) {
+    border-color: var(--_accent);
+  }
+
+  .ys-dropdown .ys-dropdown-box:focus-visible:not([aria-expanded="true"]) {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--_accent) 22%, transparent);
+  }
+
+  .ys-dropdown .ys-dropdown-box:disabled {
+    border-color: var(--_border);
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .ys-dropdown .ys-dropdown-box[data-empty="true"],
+  .ys-dropdown .ys-dropdown-box::placeholder {
+    color: var(--_muted);
+    opacity: 1;
+  }
+
+  /* Closed, a searchable one is a text box that looks like a button. */
+  .ys-dropdown input.ys-dropdown-box[aria-expanded="false"] {
+    caret-color: transparent;
+  }
+
+  .ys-dropdown input.ys-dropdown-box[aria-expanded="false"]::selection {
+    background: transparent;
+    color: inherit;
+  }
+
+  .ys-dropdown input.ys-dropdown-box[aria-expanded="true"] {
+    caret-color: var(--_accent);
+    cursor: text;
+  }
+
+  /* The rest of the name being typed. */
+  .ys-dropdown-rest {
+    position: absolute;
+    inset: 1px 0;
+    display: flex;
+    align-items: center;
+    line-height: normal;
+    padding-inline: var(--_edge) calc(var(--_edge) + var(--_mark));
+    overflow: hidden;
+    white-space: pre;
+    color: var(--_muted);
+    pointer-events: none;
+  }
+
+  .ys-dropdown-rest > span {
+    visibility: hidden;
+  }
+
+  .ys-dropdown-mark {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--_edge);
+    display: grid;
+    align-items: center;
+    color: var(--_muted);
+    pointer-events: none;
+  }
+
+  .ys-dropdown-mark > .ys-icon {
+    grid-area: 1 / 1;
+    transition: opacity 120ms, transform 120ms;
+  }
+
+  .ys-dropdown-mark > .ys-icon[data-shown="false"] {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+
+  .ys-dropdown-menu {
+    position: fixed;
+    inset: auto;
+    width: max-content;
+    max-width: calc(100vw - 1rem);
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--_border);
+    border-radius: calc(var(--_corner) + 0.125rem);
+    background: var(--_bg);
+    box-shadow: 0 6px 20px rgb(10 30 60 / 0.12);
+    font-size: inherit;
+    color: var(--_text);
+    white-space: normal;
+    overflow: hidden;
+  }
+
+  /* The half row at the bottom says there's more. */
+  .ys-dropdown-list {
+    position: relative;
+    max-height: min(calc(var(--_row) * 8.5 + 0.25rem), 40dvh);
+    padding: 0.25rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--_border) transparent;
+  }
+
+  .ys-dropdown-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: var(--_row);
+    padding: 0.125rem calc(var(--_edge) - 0.25rem - 1px);
+    border-radius: calc(var(--_corner) - 0.125rem);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .ys-dropdown-option > span {
+    min-width: 0;
+  }
+
+  .ys-dropdown-option[data-active="true"] {
+    background: var(--_hover);
+  }
+
+  .ys-dropdown-option .ys-icon {
+    color: var(--_accent);
+  }
+
+  /* While searching, the letters that match keep their color and the rest fade. */
+  .ys-dropdown-option[data-found="true"] {
+    color: var(--_muted);
+  }
+
+  .ys-dropdown-option mark {
+    background: none;
+    color: var(--_text);
+  }
+
+  .ys-dropdown-none {
+    margin: 0;
+    padding: 0.375rem calc(var(--_edge) - 1px);
+    color: var(--_muted);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ys-dropdown-menu:popover-open {
+      transition: opacity 120ms ease-out;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ys-dropdown :is(.ys-dropdown-box, .ys-icon) {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ys-dropdown-option[data-active="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+
+  /* Room for a finger, and 16px text so iOS doesn't zoom in. */
+  @media (pointer: coarse) {
+    .ys-dropdown {
+      --_row: 2.25rem;
+      height: 2.25rem;
+      font-size: 1rem;
+    }
+  }
+
+  .ys-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

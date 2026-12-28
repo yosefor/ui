@@ -1,0 +1,123 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const at = (page: Page, id: "browser" | "server") => {
+  const section = page.locator(`#${id}`);
+  return {
+    section,
+    head: (name: string) => section.getByRole("columnheader", { name }).getByRole("button", { name, expanded: false }),
+    menu: section.getByRole("dialog"),
+    cells: (n: number) => section.locator(`tbody tr td:nth-child(${n})`),
+    note: section.getByRole("status"),
+  };
+};
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/table", { waitUntil: "networkidle" });
+});
+
+test("a column's name opens a menu that sorts by it", async ({ page }) => {
+  const table = at(page, "browser");
+  await table.head("Project").click();
+  await table.menu.getByRole("button", { name: "Z → A" }).click();
+  await expect(table.menu).toBeHidden();
+  await expect(table.cells(1).first()).toHaveText("Website refresh");
+  await expect(table.section.getByRole("columnheader", { name: "Project" })).toHaveAttribute("aria-sort", "descending");
+});
+
+test("picking the sort that's on turns it off", async ({ page }) => {
+  const table = at(page, "browser");
+  for (let i = 0; i < 2; i++) {
+    await table.head("Project").click();
+    await table.menu.getByRole("button", { name: "A → Z" }).click();
+  }
+  await expect(table.cells(1).first()).toHaveText("Website refresh");
+});
+
+test("filters from several columns add up, and clear together", async ({ page }) => {
+  const table = at(page, "browser");
+  await table.head("Status").click();
+  await table.menu.getByRole("button", { name: "Active" }).click();
+  await expect(table.note).toContainText("6 of 12 shown");
+  await table.head("Progress").click();
+  await table.menu.getByRole("button", { name: "Under half" }).click();
+  await expect(table.menu).toBeVisible();
+  await expect(table.note).not.toContainText("6 of 12");
+  await page.keyboard.press("Escape");
+  await table.section.getByRole("button", { name: "Clear filters" }).click();
+  await expect(table.cells(1)).toHaveCount(12);
+});
+
+test("a word typed just before closing the menu still filters", async ({ page }) => {
+  const table = at(page, "browser");
+  await table.head("Project").click();
+  await table.menu.getByRole("searchbox").fill("mobile");
+  await page.locator("h1").click();
+  await expect(table.menu).toBeHidden();
+  await expect(table.cells(1)).toHaveText(["Mobile app"]);
+});
+
+test("Escape closes the menu, keeps the search, and goes back to the name", async ({ page }) => {
+  const table = at(page, "browser");
+  await table.head("Project").click();
+  await table.menu.getByRole("searchbox").fill("app");
+  await expect(table.cells(1)).toHaveText(["Mobile app"]);
+  await page.keyboard.press("Escape");
+  await expect(table.menu).toBeHidden();
+  await expect(table.cells(1)).toHaveText(["Mobile app"]);
+  await expect(table.section.getByRole("button", { name: "Project (filtered)" })).toBeFocused();
+});
+
+test("a menu takes focus as it opens", async ({ page }) => {
+  const table = at(page, "browser");
+  await table.head("Project").press("Enter");
+  await expect(table.menu.getByRole("button", { name: "A → Z" })).toBeFocused();
+});
+
+test("clicking the name again closes its menu", async ({ page }) => {
+  const table = at(page, "browser");
+  await table.head("Owner").click();
+  await expect(table.menu).toBeVisible();
+  await table.section.getByRole("button", { name: "Owner", expanded: true }).click();
+  await expect(table.menu).toBeHidden();
+});
+
+test("a menu stays inside the window, even from a column scrolled to the edge", async ({ page }) => {
+  const table = at(page, "browser");
+  for (const name of ["Project", "Budget", "Updated"]) {
+    await table.head(name).click();
+    await expect(table.menu).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Escape");
+  }
+});
+
+test("the server's table keeps its view in the URL", async ({ page }) => {
+  const table = at(page, "server");
+  await table.head("Status").click();
+  await table.menu.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page).toHaveURL(/status=done/);
+  await expect(table.cells(3)).toHaveText(["Done", "Done", "Done"]);
+  await table.head("Budget").click();
+  await table.menu.getByRole("button", { name: "Highest first" }).click();
+  await expect(page).toHaveURL(/order=budget&dir=desc/);
+
+  const before = await table.cells(1).allTextContents();
+  await page.reload();
+  await expect(table.cells(1)).toHaveText(before);
+
+  await table.section.getByRole("link", { name: "Clear filters" }).click();
+  await expect(table.cells(1)).toHaveCount(12);
+  await expect(page).toHaveURL(/order=budget&dir=desc$/);
+});
+
+test("two quick changes both reach the URL", async ({ page }) => {
+  await page.route(/_rsc=/, async (route) => {
+    await new Promise((done) => setTimeout(done, 600));
+    await route.continue();
+  });
+  const table = at(page, "server");
+  await table.head("Status").click();
+  await table.menu.getByRole("button", { name: "Active" }).click();
+  await table.head("Project").click();
+  await table.menu.getByRole("button", { name: "A → Z" }).click();
+  await expect(page).toHaveURL(/status=active.*order=name/);
+});
