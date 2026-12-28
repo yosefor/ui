@@ -111,10 +111,25 @@ function ColumnHeader({
         style={position}
         // Before it shows, so it never shows empty. It takes focus only after:
         // nothing in it can while it's hidden.
-        onBeforeToggle={(event) => setOpen(event.newState === "open")}
+        onBeforeToggle={(event) => {
+          event.currentTarget.style.width = "";
+          setOpen(event.newState === "open");
+        }}
         onToggle={(event) => {
           if (event.newState !== "open") return;
-          event.currentTarget.querySelector<HTMLElement>("input, button")?.focus({ preventScroll: true });
+          const popup = event.currentTarget;
+          // Keeps the width it opens at while a search shortens its list.
+          popup.style.width = `${Math.ceil(popup.getBoundingClientRect().width)}px`;
+          // By whole rows, so a list never opens with its top one cut.
+          for (const list of popup.querySelectorAll<HTMLElement>(".ys-menu-list")) {
+            const picked = list.querySelector<HTMLElement>("[aria-pressed=true]");
+            if (!picked) continue;
+            const { offsetTop: top, offsetHeight: height } = picked;
+            list.scrollTop = Math.round((top - (list.clientHeight - height) / 2) / height) * height;
+          }
+          // A list long enough to search opens ready to type in.
+          const first = popup.querySelector<HTMLElement>("[data-find] input") ?? popup.querySelector<HTMLElement>("input, button");
+          first?.focus({ preventScroll: true });
         }}
         onKeyDown={(event) => {
           if (event.key !== "Escape") return;
@@ -127,7 +142,7 @@ function ColumnHeader({
           <>
             {column.sortLabels ? (
               <section>
-                <h3 className="ys-menu-heading">Sort</h3>
+                <h3 className="ys-sr-only">Sort</h3>
                 {column.sortLabels.map((label, i) => {
                   const dir = i === 0 ? "asc" : "desc";
                   return (
@@ -158,7 +173,8 @@ function ColumnHeader({
               };
               return (
                 <section key={filter.param}>
-                  <h3 className="ys-menu-heading">{filter.heading}</h3>
+                  {/* A line above says enough, unless it has a name of its own. */}
+                  <h3 className={filter.heading === "Filter" ? "ys-sr-only" : "ys-menu-heading"}>{filter.heading}</h3>
                   {filter.kind === "search" ? (
                     <SearchFilter {...editor} placeholder={filter.placeholder} />
                   ) : filter.kind === "options" ? (

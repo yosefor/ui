@@ -21,7 +21,10 @@ const NAMES = [
   "Website refresh", "Mobile app", "Billing migration", "Help center", "Onboarding emails", "Search",
   "Design tokens", "Partner portal", "Data export", "Audit log", "Status page", "Referral program",
 ];
-const OWNERS = ["Alex Morgan", "Jordan Lee", "Casey Taylor", null, "Sam Rivera"];
+const OWNERS = [
+  "Alex Morgan", "Jordan Lee", "Casey Taylor", null, "Sam Rivera", "Riley Chen", "Morgan Blake", "Avery Stone",
+  "Quinn Foster", "Jamie Ortiz", "Rowan Ellis", "Taylor Brooks",
+];
 
 export const projects: Project[] = NAMES.map((name, i) => {
   const status = (["active", "done", "planned", "active"] as const)[i % 4]!;

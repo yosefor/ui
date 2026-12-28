@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
-import { CheckIcon } from "../icons.js";
+import { findOptions } from "../dropdown/find.js";
+import { Marked, Rest, restOf } from "../found.js";
+import { CheckIcon, SearchIcon } from "../icons.js";
 import type { Option } from "./query.js";
 
 type EditorProps = {
@@ -42,14 +44,20 @@ function useTyped(onChange: (value: string) => void) {
   return typed;
 }
 
+// Closing gives focus back to the column's name, and the same Enter would then
+// press it and open the menu again.
+function finish(event: KeyboardEvent, done: () => void) {
+  event.preventDefault();
+  done();
+}
+
 export function SearchFilter({ label, value, onChange, onDone, placeholder }: EditorProps & { placeholder: string }) {
   const [text, setText] = useState(value);
   const typed = useTyped(onChange);
   return (
-    <div className="ys-menu-field">
+    <div className="ys-find">
       <input
         type="search"
-        className="ys-input"
         aria-label={`Search ${label}`}
         placeholder={placeholder}
         value={text}
@@ -58,60 +66,79 @@ export function SearchFilter({ label, value, onChange, onDone, placeholder }: Ed
           typed.type(event.target.value.trim());
         }}
         onKeyDown={(event) => {
-          if (event.key === "Enter") onDone();
+          if (event.key === "Enter") finish(event, onDone);
         }}
       />
+      <SearchIcon />
     </div>
   );
 }
 
-// Past this many options, a box on top finds one.
+// Past this many options, it opens as a search.
 const FIND_FROM = 10;
 
 export function OptionsFilter({ label, value, onChange, onDone, options }: EditorProps & { options: Option[] }) {
   const [find, setFind] = useState("");
-  const needle = find.trim().toLowerCase();
-  const found = options.filter((option) => option.label.toLowerCase().includes(needle));
-  // "All" stays while finding.
-  const shown = [{ value: "", label: "All" }, ...found];
+  const length = find.trim().length;
+  const found = findOptions(options, find);
+  const first = length ? found[0]?.option : undefined;
+  const rest = restOf(first?.label, find);
+  const shown = length ? found : [{ option: { value: "", label: "All" }, at: 0 }, ...found];
   const pick = (next: string) => {
     onChange(next);
     onDone();
   };
   return (
-    <>
+    <div
+      onKeyDown={(event) => {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        event.preventDefault();
+        const stops = [...event.currentTarget.querySelectorAll<HTMLElement>("input, button")];
+        const at = stops.findIndex((stop) => stop === document.activeElement);
+        stops[at + (event.key === "ArrowDown" ? 1 : -1)]?.focus();
+      }}
+    >
       {options.length > FIND_FROM ? (
-        <div className="ys-menu-field">
+        <div className="ys-find" data-find>
           <input
             type="search"
-            className="ys-input"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
             aria-label={`Find in ${label}`}
             placeholder="Search"
             value={find}
-            onChange={(event) => setFind(event.target.value)}
+            onChange={(event) => setFind(event.target.value.trimStart())}
             onKeyDown={(event) => {
-              const only = found.length === 1 ? found[0] : undefined;
-              if (event.key === "Enter" && needle && only) pick(only.value);
+              if (event.nativeEvent.isComposing || !first) return;
+              // Tab takes the name it's finishing.
+              if (event.key === "Enter") finish(event, () => pick(first.value));
+              else if (event.key === "Tab" && !event.shiftKey && rest) pick(first.value);
             }}
           />
+          <Rest text={find} rest={rest} />
+          <SearchIcon />
         </div>
       ) : null}
       <div className="ys-menu-list" role="group" aria-label={label}>
-        {shown.map((option) => (
+        {shown.map(({ option, at }) => (
           <button
             key={option.value}
             type="button"
             className="ys-menu-item"
             aria-pressed={value === option.value}
+            data-active={option === first}
+            data-found={length > 0}
             onClick={() => pick(option.value)}
           >
-            {option.label}
+            <span>{length ? <Marked label={option.label} at={at} length={length} /> : option.label}</span>
             {value === option.value ? <CheckIcon /> : null}
           </button>
         ))}
         {found.length === 0 ? <p className="ys-menu-hint">Nothing matches.</p> : null}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -140,35 +167,34 @@ export function RangeFilter({
       .join(",");
 
   const box = (end: "from" | "to", title: string) => (
-    <label className="ys-range-box">
-      <span>{title}</span>
-      <span className="ys-range-input">
-        <input
-          type="number"
-          step="any"
-          inputMode="decimal"
-          className="ys-input"
-          aria-label={`${label} ${end}`}
-          data-unit={unit ? true : undefined}
-          value={ends[end]}
-          onChange={(event) => {
-            const next = { ...ends, [end]: event.target.value };
-            setEnds(next);
-            typed.type(join(picked, next));
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") onDone();
-          }}
-        />
-        {unit ? <span aria-hidden="true">{unit}</span> : null}
-      </span>
-    </label>
+    <span className="ys-range-box">
+      <input
+        type="number"
+        step="any"
+        inputMode="decimal"
+        className="ys-input"
+        aria-label={`${label} ${end}`}
+        placeholder={title}
+        data-unit={unit ? true : undefined}
+        value={ends[end]}
+        onChange={(event) => {
+          const next = { ...ends, [end]: event.target.value };
+          setEnds(next);
+          typed.type(join(picked, next));
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") finish(event, onDone);
+        }}
+      />
+      {unit ? <span aria-hidden="true">{unit}</span> : null}
+    </span>
   );
 
   return (
     <div className="ys-menu-field">
       <div className="ys-range">
         {box("from", "From")}
+        <span aria-hidden="true">–</span>
         {box("to", "To")}
       </div>
       {presets.length > 0 ? (

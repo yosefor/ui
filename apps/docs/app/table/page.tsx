@@ -134,7 +134,7 @@ export default async function TablePage({ searchParams }: PageProps<"/table">) {
       <Props
         rows={[
           ["search", "Matches text anywhere in the value, as you type. Takes a placeholder."],
-          ["options", "Picks one value. Takes options and blankLabel. Past ten options, a search box appears."],
+          ["options", "Picks one value. Takes options and blankLabel. Past ten options, it opens as a search."],
           ["range", "From and To boxes. Takes a unit, and presets such as { value: \"60..69\", label: \"60s\" }."],
         ]}
       />

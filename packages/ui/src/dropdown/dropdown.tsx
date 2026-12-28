@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 
+import { Marked, Rest, restOf } from "../found.js";
 import { CheckIcon, ChevronIcon, SearchIcon } from "../icons.js";
 import { useMenuPosition } from "../menu-position.js";
 import { findOptions, fold, type DropdownOption } from "./find.js";
@@ -67,8 +68,7 @@ export function Dropdown({
   const optionId = (index: number) => `${listId}-${index}`;
 
   // What finishes the word being typed, when the row Enter would pick starts with it.
-  const rest =
-    searching && current && fold(current.label).startsWith(fold(text)) ? current.label.slice(text.length) : "";
+  const rest = open ? restOf(current?.label, text) : "";
 
   // The longest few by letters: near enough to the widest, without drawing them all.
   const widest = useMemo(
@@ -246,12 +246,7 @@ export function Dropdown({
         </button>
       )}
 
-      {rest ? (
-        <span className="ys-dropdown-rest" aria-hidden="true">
-          <span>{text}</span>
-          {rest}
-        </span>
-      ) : null}
+      <Rest text={text} rest={rest} />
 
       <span className="ys-dropdown-mark">
         <ChevronIcon shown={!(search && open)} />
@@ -303,11 +298,3 @@ export function Dropdown({
     </div>
   );
 }
-
-const Marked = ({ label, at, length }: { label: string; at: number; length: number }) => (
-  <>
-    {label.slice(0, at)}
-    <mark>{label.slice(at, at + length)}</mark>
-    {label.slice(at + length)}
-  </>
-);

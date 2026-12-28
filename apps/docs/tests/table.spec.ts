@@ -121,3 +121,37 @@ test("two quick changes both reach the URL", async ({ page }) => {
   await table.menu.getByRole("button", { name: "A → Z" }).click();
   await expect(page).toHaveURL(/status=active.*order=name/);
 });
+
+test("a long options list opens ready to type in, and Enter takes the first match", async ({ page }) => {
+  const table = at(page, "browser");
+  await table.head("Owner").click();
+  const find = table.menu.getByRole("searchbox");
+  await expect(find).toBeFocused();
+  const width = (await table.menu.boundingBox())!.width;
+  await page.keyboard.type("mor");
+  await expect(table.menu.getByRole("group").getByRole("button")).toHaveText(["Morgan Blake", "Alex Morgan"]);
+  expect((await table.menu.boundingBox())!.width).toBeCloseTo(width, 0);
+  await page.keyboard.press("Enter");
+  await expect(table.menu).toBeHidden();
+  await expect(table.cells(2)).toHaveText(["Morgan Blake"]);
+});
+
+test("arrow keys walk an options list from its search", async ({ page }) => {
+  const table = at(page, "browser");
+  await table.head("Owner").click();
+  await expect(table.menu.getByRole("searchbox")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(table.menu.getByRole("button", { name: "All" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(table.cells(2)).toHaveText(["Alex Morgan"]);
+});
+
+test("Enter in a filter's box closes the menu and leaves it closed", async ({ page }) => {
+  const table = at(page, "browser");
+  await table.head("Project").click();
+  await table.menu.getByRole("searchbox").fill("mobile");
+  await page.keyboard.press("Enter");
+  await expect(table.cells(1)).toHaveText(["Mobile app"]);
+  await expect(table.menu).toBeHidden();
+});
