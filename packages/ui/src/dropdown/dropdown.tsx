@@ -70,9 +70,10 @@ export function Dropdown({
   // What finishes the word being typed, when the row Enter would pick starts with it.
   const rest = open ? restOf(current?.label, text) : "";
 
-  // The longest few by letters: near enough to the widest, without drawing them all.
+  // The longest few by letters: near enough to the widest, without drawing them
+  // all. The list is as wide as this too, so a search never narrows it.
   const widest = useMemo(
-    () => [placeholder, ...options.map((option) => option.label)].sort((a, b) => b.length - a.length).slice(0, 4),
+    () => [placeholder, ...options.map((option) => option.label)].sort((a, b) => b.length - a.length).slice(0, 12),
     [options, placeholder],
   );
 
@@ -93,16 +94,12 @@ export function Dropdown({
 
   useLayoutEffect(() => {
     const popup = menu.current;
-    if (!open || !popup || !root.current) return;
-    // Keeps the width it opens at while a search shortens the list.
-    popup.style.width = "";
-    popup.style.minWidth = `${root.current.offsetWidth}px`;
+    if (!open || !popup) return;
     popup.showPopover();
-    popup.style.width = `${Math.ceil(popup.getBoundingClientRect().width)}px`;
     return () => popup.hidePopover();
   }, [open]);
 
-  const position = useMenuPosition(root, menu, open, align);
+  const position = useMenuPosition(root, menu, open, align, true);
 
   useLayoutEffect(() => {
     const view = list.current;

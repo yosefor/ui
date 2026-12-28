@@ -155,3 +155,15 @@ test("Enter in a filter's box closes the menu and leaves it closed", async ({ pa
   await expect(table.cells(1)).toHaveText(["Mobile app"]);
   await expect(table.menu).toBeHidden();
 });
+
+test("an open menu follows its column when the page moves under it", async ({ page }) => {
+  const table = at(page, "browser");
+  await table.head("Status").click();
+  await expect(table.menu).toBeVisible();
+  const name = table.section.getByRole("button", { name: "Status", expanded: true });
+  const gap = async () => Math.round((await table.menu.boundingBox())!.y - (await name.boundingBox())!.y);
+  const before = await gap();
+  await page.locator("h1").evaluate((el) => (el.style.marginTop = "90px"));
+  await page.waitForTimeout(100);
+  expect(await gap()).toBe(before);
+});

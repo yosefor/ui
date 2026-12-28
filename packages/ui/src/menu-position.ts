@@ -4,13 +4,15 @@ const EDGE = 8;
 const GAP = 4;
 
 // Just under its button, moved in from any edge of the window it would cross,
-// and above it when there's no room below. It follows the button as the
-// page or the table scrolls.
+// and above it when there's no room below. It follows the button wherever that
+// goes: the page or the table scrolling, or something above it loading.
 export function useMenuPosition(
   anchor: RefObject<HTMLElement | null>,
   menu: RefObject<HTMLElement | null>,
   open: boolean,
   align: "start" | "end",
+  /** At least as wide as what opens it. */
+  fill = false,
 ): CSSProperties {
   const [position, setPosition] = useState<CSSProperties>({});
 
@@ -34,23 +36,21 @@ export function useMenuPosition(
       // as it gets shorter.
       up = above >= EDGE && (up || below + height > bottom - EDGE);
       const top = up ? above : below;
-      setPosition((now) => (now.top === top && now.left === left ? now : { top, left }));
+      const minWidth = fill ? box.width : undefined;
+      setPosition((now) =>
+        now.top === top && now.left === left && now.minWidth === minWidth ? now : { top, left, minWidth },
+      );
     };
-    // Places it once it shows and has a size, and again as it grows or shrinks
-    // while its list is searched.
-    const resized = new ResizeObserver(place);
-    if (menu.current) resized.observe(menu.current);
-    // Capture: a scroll inside the table doesn't bubble to the window.
-    window.addEventListener("scroll", place, true);
-    window.addEventListener("resize", place);
-    window.visualViewport?.addEventListener("resize", place);
-    return () => {
-      resized.disconnect();
-      window.removeEventListener("scroll", place, true);
-      window.removeEventListener("resize", place);
-      window.visualViewport?.removeEventListener("resize", place);
+    // Every frame while it's open: styles, fonts or content that load late can
+    // move the button with no scroll or resize to hear about.
+    let frame = 0;
+    const follow = () => {
+      place();
+      frame = requestAnimationFrame(follow);
     };
-  }, [anchor, menu, open, align]);
+    follow();
+    return () => cancelAnimationFrame(frame);
+  }, [anchor, menu, open, align, fill]);
 
   return position;
 }

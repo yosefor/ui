@@ -83,3 +83,18 @@ test("the list lines up with the control and keeps its width while searched", as
   expect((await list.boundingBox())!.width).toBeCloseTo(before.width, 0);
   expect((await country.boundingBox())!.width).toBeCloseTo(box.width, 0);
 });
+
+test("the open list follows the control when the page moves under it", async ({ page }) => {
+  const country = page.getByRole("combobox", { name: "Country" });
+  await country.click();
+  const list = page.getByRole("listbox");
+  await expect(list).toBeVisible();
+  await page.locator("h1").evaluate((el) => (el.style.marginTop = "90px"));
+  await expect
+    .poll(async () => {
+      const box = (await country.boundingBox())!;
+      return Math.round((await list.boundingBox())!.y - box.y - box.height);
+    })
+    .toBeLessThanOrEqual(6);
+  expect((await list.boundingBox())!.y).toBeGreaterThan((await country.boundingBox())!.y);
+});
