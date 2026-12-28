@@ -89,12 +89,9 @@ test("the open list follows the control when the page moves under it", async ({ 
   await country.click();
   const list = page.getByRole("listbox");
   await expect(list).toBeVisible();
+  const gap = async () => Math.round((await list.boundingBox())!.y - (await country.boundingBox())!.y);
+  const before = await gap();
   await page.locator("h1").evaluate((el) => (el.style.marginTop = "90px"));
-  await expect
-    .poll(async () => {
-      const box = (await country.boundingBox())!;
-      return Math.round((await list.boundingBox())!.y - box.y - box.height);
-    })
-    .toBeLessThanOrEqual(6);
-  expect((await list.boundingBox())!.y).toBeGreaterThan((await country.boundingBox())!.y);
+  await page.waitForTimeout(100);
+  expect(await gap()).toBe(before);
 });
