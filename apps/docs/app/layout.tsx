@@ -11,7 +11,8 @@ import "./site.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://ui.yosefschwartz.com"),
   title: { default: "Yosef's UI", template: "%s · Yosef's UI" },
-  description: "React components: a table that sorts and filters from its column names, and a searchable dropdown.",
+  description: "React components: a table that sorts and filters from its column names, a searchable dropdown, and a segmented control.",
+  alternates: { types: { "text/markdown": "/llms.txt" } },
 };
 
 // Before the page is drawn, so a dark page never flashes light.

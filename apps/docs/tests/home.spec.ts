@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 
 test("the line under the headline names every component and goes to it", async ({ page }) => {
   const lead = page.locator(".lead");
-  await expect(lead).toHaveText(/^A table and a dropdown for React\. More\ssoon\.$/);
+  await expect(lead).toHaveText(/^A table, a dropdown, and a segmented control for React\. More\ssoon\.$/);
   await lead.getByRole("link", { name: "dropdown" }).click();
   await expect(page.getByRole("heading", { name: "Dropdown", exact: true })).toBeInViewport();
 });
@@ -43,7 +43,8 @@ test("the Widgets menu goes to a component, and closes", async ({ page }) => {
   await expect(link).toBeHidden();
   await expect(button).toBeFocused();
   await button.click();
-  await page.locator("h1").click();
+  // Below the menu, which covers the headline on a phone.
+  await page.locator(".aside").first().click();
   await expect(link).toBeHidden();
   await button.click();
   await link.click();

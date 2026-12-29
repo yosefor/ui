@@ -15,6 +15,13 @@ export const components = [
     from: "@yosefschwartz/ui/dropdown",
     what: "A thin control that picks one option. With a long list, the control itself becomes the search box.",
   },
+  {
+    id: "segmented-control",
+    name: "Segmented control",
+    noun: "a segmented control",
+    from: "@yosefschwartz/ui/segmented-control",
+    what: "A few options side by side. The highlight slides to the one you pick.",
+  },
 ] as const;
 
 export type ComponentId = (typeof components)[number]["id"];

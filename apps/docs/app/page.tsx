@@ -4,11 +4,13 @@ import { HomeDropdowns } from "@/components/home-dropdowns";
 import { Install } from "@/components/install";
 import { components, type ComponentId } from "@/components/list";
 import { ProjectsTable } from "@/components/projects-table";
+import { Segments } from "@/components/segments";
 import { Theme } from "@/components/theme";
 
 const demos: Record<ComponentId, React.ReactNode> = {
   table: <ProjectsTable defaultSort={{ key: "updated", desc: true }} />,
   dropdown: <HomeDropdowns />,
+  "segmented-control": <Segments />,
 };
 
 const list = new Intl.ListFormat("en").formatToParts(components.map(({ noun }) => noun));
@@ -74,7 +76,9 @@ export default function Home() {
       </section>
 
       <p className="aside end">
-        The code is on <a href="https://github.com/yosefor/ui">GitHub</a>, under the MIT license.
+        The code is on <a href="https://github.com/yosefor/ui">GitHub</a>, under the MIT license. For AI assistants,{" "}
+        <a href="/llms.txt">llms.txt</a> has all of these docs in one Markdown file, and{" "}
+        <code>npx skills add yosefor/ui</code> adds them as a skill.
       </p>
     </div>
   );

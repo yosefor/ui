@@ -4,21 +4,8 @@ import { Dropdown } from "@yosefschwartz/ui/dropdown";
 import { DataTable, type TableQuery } from "@yosefschwartz/ui/table";
 import { useState } from "react";
 
+import { accentColor, accents, CORNERS, corners, type Accent, type Corner } from "./looks";
 import { columns, projects } from "./projects";
-
-// On a light page, then on a dark one. The first of each is the package's own.
-const ACCENTS = {
-  Blue: ["#2967aa", "#7db4ee"],
-  Violet: ["#6d3fc8", "#b9a0ff"],
-  Green: ["#1c7549", "#74d3a0"],
-  Raspberry: ["#b3285a", "#f595b6"],
-  Orange: ["#a84a0c", "#f5a66b"],
-} as const;
-const CORNERS = { Round: "0.75rem", Slight: "0.375rem", Square: "0rem" } as const;
-
-const names = (from: object) => Object.keys(from).map((name) => ({ value: name, label: name }));
-const accents = names(ACCENTS);
-const corners = names(CORNERS);
 
 const sample = columns.filter((column) => ["name", "owner", "status", "progress"].includes(column.key));
 
@@ -29,10 +16,9 @@ export function Theme() {
     sort: { key: "progress", desc: true },
     filters: { status: "active", progress: "50..99" },
   });
-  const [light, dark] = ACCENTS[accent as keyof typeof ACCENTS];
   const css = `:root {
-  --ys-accent: light-dark(${light}, ${dark});
-  --ys-radius: ${CORNERS[corner as keyof typeof CORNERS]};
+  --ys-accent: ${accentColor(accent as Accent)};
+  --ys-radius: ${CORNERS[corner as Corner]};
 }`;
 
   return (

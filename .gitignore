@@ -9,3 +9,7 @@ playwright-report
 .open-next
 .wrangler
 artifacts
+# Put together from packages/ui/skills by build:ui.
+packages/ui/llms.txt
+apps/docs/public/llms.txt
+apps/docs/public/*.md

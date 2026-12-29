@@ -47,7 +47,7 @@ test("Escape and a click outside both leave the value alone", async ({ page }) =
   const country = page.getByRole("combobox", { name: "Country" });
   await country.click();
   await page.keyboard.type("zzz");
-  await expect(page.getByText("Nothing matches.")).toBeVisible();
+  await expect(page.getByText("Nothing matches.", { exact: true })).toBeVisible();
   await page.keyboard.press("Enter");
   await page.keyboard.press("Escape");
   await expect(country).toHaveValue("Portugal");

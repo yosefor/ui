@@ -5,7 +5,13 @@ React components I use across projects, in one package.
 [Documentation and live examples](https://ui.yosefschwartz.com)
 
 ```sh
-npm install @yosefschwartz/ui
+npm install @yosefschwartz/ui@https://github.com/yosefor/ui/releases/download/v0.2.0/yosefschwartz-ui-0.2.0.tgz
+```
+
+For AI assistants: [llms.txt](https://ui.yosefschwartz.com/llms.txt) has all of the docs in one Markdown file. To add them as a skill:
+
+```sh
+npx skills add yosefor/ui
 ```
 
 | Component | Import | What it does |
@@ -32,6 +38,14 @@ const columns: Column<Project>[] = [
 ];
 
 <DataTable rows={projects} columns={columns} getRowId={(project) => project.id} label="Projects" />;
+```
+
+```tsx
+import { Dropdown } from "@yosefschwartz/ui/dropdown";
+
+const [country, setCountry] = useState("PT");
+
+<Dropdown label="Country" options={[{ value: "PT", label: "Portugal" }]} value={country} onChange={setCountry} />;
 ```
 
 ## License

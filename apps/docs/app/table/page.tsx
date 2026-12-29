@@ -1,11 +1,55 @@
 import type { Metadata } from "next";
-import { UrlTable } from "@yosefschwartz/ui/next";
+import { UrlTable, type UrlTableProps } from "@yosefschwartz/ui/next";
+import type { DataTableProps } from "@yosefschwartz/ui/table";
+import type { Column, ColumnFilter } from "@yosefschwartz/ui/table/query";
 
 import { ProjectsTable } from "@/components/projects-table";
 import { columns, projects } from "@/components/projects";
-import { Props } from "@/components/props";
+import { Props, type Prop } from "@/components/props";
+import { TableBuilder } from "@/components/table-builder";
+import { Title } from "@/components/title";
 
-export const metadata: Metadata = { title: "Table" };
+export const metadata: Metadata = {
+  title: "Table",
+  alternates: { types: { "text/markdown": "/table.md" } },
+};
+
+// Keyed by the real props, so a new one can't be left out.
+const PROPS: Record<keyof DataTableProps<unknown> | keyof UrlTableProps<unknown>, Prop> = {
+  rows: ["Row[]", "required", "Your data."],
+  columns: ["Column<Row>[]", "required", "How to show, sort and filter it."],
+  getRowId: ["(row: Row) => string", "required", "An id that stays with the row, not its index."],
+  label: ["string", "required", "Names the table for screen readers. It isn't shown."],
+  defaultSort: ["{ key: string; desc: boolean }", "", "Used until another sort is picked, and again when that one is turned off."],
+  empty: ["ReactNode", 'default "Nothing here yet."', "Shown when there are no rows at all."],
+  query: ["TableQuery", "DataTable only", "The sort and filters, when you hold them yourself. Goes with onQueryChange."],
+  onQueryChange: ["(query: TableQuery) => void", "DataTable only", "Called with the new sort and filters."],
+  searchParams: ["Record<string, string | string[] | undefined>", "UrlTable only, required", "The page's own, awaited."],
+  total: ["number", "UrlTable only", "The unfiltered count. Setting it means the rows are already sorted and filtered."],
+};
+
+const COLUMN: Record<keyof Column<unknown>, Prop> = {
+  key: ["string", "required", "The column's id, and where its value is in the row."],
+  label: ["string", "required", "The column's name."],
+  value: ["(row: Row) => string | number | null | undefined", "default row[key]", "What it sorts and filters by. Blanks always sort last."],
+  cell: ["(row: Row) => ReactNode", "default: the value", "What the cell shows."],
+  sort: ["boolean | [string, string]", "default false", 'true, or names for the two directions, such as ["Oldest first", "Newest first"].'],
+  filter: ["ColumnFilter<Row> | ColumnFilter<Row>[]", "", "One filter, or several, each with its own param."],
+  align: ['"start" | "end"', 'default "start"', "Use end for numbers."],
+  width: ["string", "", "Any CSS width."],
+};
+
+const KINDS: Record<ColumnFilter<unknown>["kind"], Prop> = {
+  search: ['{ kind: "search"; placeholder?: string }', "", "Matches text anywhere in the value, as you type. Capitals don't matter, accents do."],
+  options: ['{ kind: "options"; options?: { value: string; label: string }[]; blankLabel?: string }', "", 'Picks one value. The list comes from the rows unless you give one, and blanks are called "None". Past ten options, it opens as a search.'],
+  range: ['{ kind: "range"; unit?: string; presets?: { value: string; label: string }[] }', "", 'From and To boxes for numbers. A preset is a range such as { value: "60..69", label: "60s" }, and "70.." or "..59" leaves an end open.'],
+};
+
+const FILTER: Record<Exclude<keyof ColumnFilter<unknown>, "kind">, Prop> = {
+  param: ["string", "default: the column's key", "Its name in the query and the URL."],
+  heading: ["string", 'default "Filter"', "Its heading in the menu."],
+  value: ["(row: Row) => string | number | null | undefined", "default: the column's value", "What it matches."],
+};
 
 const START = `import { DataTable, type Column } from "@yosefschwartz/ui/table";
 import "@yosefschwartz/ui/styles.css";
@@ -58,7 +102,7 @@ const THEME = `:root {
 export default async function TablePage({ searchParams }: PageProps<"/table">) {
   return (
     <>
-      <h1>Table</h1>
+      <Title id="table" />
       <p className="text">
         Click a column&apos;s name to sort by it or filter on it. An arrow marks the sorted column and a funnel marks
         each filtered one.
@@ -66,6 +110,12 @@ export default async function TablePage({ searchParams }: PageProps<"/table">) {
       <section id="browser">
         <ProjectsTable />
       </section>
+
+      <h2>Build your own</h2>
+      <p className="text">
+        Change anything here to see how it looks, then copy the code. The rows are made up. Sort the preview, and the code starts sorted that way.
+      </p>
+      <TableBuilder />
 
       <h2>Start with rows and columns</h2>
       <p className="text">
@@ -94,7 +144,8 @@ export default async function TablePage({ searchParams }: PageProps<"/table">) {
       <p className="text">
         Read the query with <code>parseTableQuery</code>, run your own search, and pass the rows it finds with{" "}
         <code>total</code>, the unfiltered count. Give options filters their <code>options</code> here, since the rows no
-        longer hold them all.
+        longer hold them all. A blank picked in an options filter comes through as <code>BLANK</code>, from the same
+        import.
       </p>
       <pre tabIndex={0}>{DATABASE}</pre>
 
@@ -105,43 +156,53 @@ export default async function TablePage({ searchParams }: PageProps<"/table">) {
       </p>
       <pre tabIndex={0}>{STATE}</pre>
 
+      <h2>Good to know</h2>
+      <ul className="notes">
+        <li>
+          <b>Dates and booleans need a value.</b> Only text and numbers are read from <code>row[key]</code>. Anything
+          else counts as blank and shows as &ldquo;—&rdquo;, so return text such as an ISO date from <code>value</code>.
+        </li>
+        <li>
+          <b>DataTable needs a client component</b> around it, since its props hold functions. <code>UrlTable</code>{" "}
+          goes straight into a server component.
+        </li>
+        <li>
+          <b>Keep columns outside your component,</b> or in <code>useMemo</code>, so the rows aren&apos;t sorted again
+          on every render.
+        </li>
+        <li>
+          <b>UrlTable uses order and dir in the URL,</b> and each filter&apos;s <code>param</code>. A filter can&apos;t
+          be named either of those, and two of these tables on one page share the same sort.
+        </li>
+        <li>
+          <b>It draws every row it&apos;s given.</b> There&apos;s no paging, row selection or column resizing.
+        </li>
+        <li>
+          <b>Some of its text is always in English,</b> such as &ldquo;Clear filters&rdquo;, &ldquo;All&rdquo; and
+          &ldquo;From&rdquo;.
+        </li>
+      </ul>
+
       <h2>Props</h2>
-      <Props
-        rows={[
-          ["rows, columns", "Your data, and how to show it."],
-          ["getRowId", "An id that stays with the row, not its index."],
-          ["label", "Names the table for screen readers."],
-          ["defaultSort", "{ key, desc }. Used until another sort is picked."],
-          ["empty", "Shown when there are no rows at all."],
-          ["query, onQueryChange", "DataTable only: hold the sort and filters yourself."],
-          ["searchParams, total", "UrlTable only: the page's search params, and the unfiltered count."],
-        ]}
-      />
+      <p className="text">
+        For both <code>DataTable</code> and <code>UrlTable</code>, unless it says otherwise.
+      </p>
+      <Props rows={PROPS} />
 
       <h2>Columns</h2>
-      <Props
-        rows={[
-          ["key, label", "The column's id and its name. The value is row[key] unless you set value."],
-          ["value", "What it sorts and filters by: text, a number, or a blank. Blanks always sort last."],
-          ["cell", "What the cell shows, when that isn't the value."],
-          ["sort", "true, or the names of the two directions, such as [\"Oldest first\", \"Newest first\"]."],
-          ["filter", "One filter, or a list of them. Each can set its own param, heading and value."],
-          ["align, width", "\"end\" for numbers, and any CSS width."],
-        ]}
-      />
+      <Props rows={COLUMN} />
 
       <h2>Filters</h2>
-      <Props
-        rows={[
-          ["search", "Matches text anywhere in the value, as you type. Takes a placeholder."],
-          ["options", "Picks one value. Takes options and blankLabel. Past ten options, it opens as a search."],
-          ["range", "From and To boxes. Takes a unit, and presets such as { value: \"60..69\", label: \"60s\" }."],
-        ]}
-      />
+      <p className="text">A filter is one of these three kinds:</p>
+      <Props rows={KINDS} />
+      <p className="text" style={{ marginTop: "2rem" }}>
+        Any of them can also set:
+      </p>
+      <Props rows={FILTER} />
 
       <h2 id="theme">Theme</h2>
       <p className="text">
-        Set any of <code>--ys-background</code>, <code>foreground</code>, <code>muted</code>, <code>border</code>,{" "}
+        These color the other components too. Set any of <code>--ys-background</code>, <code>foreground</code>, <code>muted</code>, <code>border</code>,{" "}
         <code>header</code>, <code>hover</code>, <code>accent</code>, <code>accent-foreground</code> and{" "}
         <code>radius</code>. Dark colors apply under <code>.dark</code> or <code>data-theme=&quot;dark&quot;</code>.
       </p>

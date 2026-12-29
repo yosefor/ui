@@ -1,6 +1,6 @@
 {
   "name": "@yosefschwartz/ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "React components: a table that sorts and filters from its column names, a searchable dropdown, and a segmented control.",
   "keywords": ["react", "table", "data-table", "filters", "sorting", "dropdown", "select", "segmented-control", "nextjs"],
   "license": "MIT",
@@ -10,7 +10,7 @@
   "bugs": "https://github.com/yosefor/ui/issues",
   "publishConfig": { "access": "public" },
   "type": "module",
-  "files": ["dist"],
+  "files": ["dist", "llms.txt", "skills"],
   "sideEffects": ["**/*.css"],
   "exports": {
     "./dropdown": { "types": "./dist/dropdown/index.d.ts", "default": "./dist/dropdown/index.js" },
@@ -21,8 +21,9 @@
     "./styles.css": { "types": "./dist/styles.css.d.ts", "default": "./dist/styles.css" }
   },
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json && pnpm build:css",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && pnpm build:css && pnpm build:llms",
     "build:css": "cp src/styles.css dist/styles.css && echo 'export {};' > dist/styles.css.d.ts",
+    "build:llms": "node scripts/llms.mjs",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "typecheck": "tsc --noEmit",
     "prepack": "pnpm build",
