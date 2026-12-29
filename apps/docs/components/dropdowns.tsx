@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { countries } from "./countries";
 
-const statuses = ["Any status", "Planned", "Active", "On hold", "Done"].map((name) => ({ value: name, label: name }));
+export const statuses = ["Any status", "Planned", "Active", "On hold", "Done"].map((name) => ({ value: name, label: name }));
 
 export function Dropdowns() {
   const [status, setStatus] = useState("Active");

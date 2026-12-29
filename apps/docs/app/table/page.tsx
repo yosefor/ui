@@ -139,7 +139,7 @@ export default async function TablePage({ searchParams }: PageProps<"/table">) {
         ]}
       />
 
-      <h2>Theme</h2>
+      <h2 id="theme">Theme</h2>
       <p className="text">
         Set any of <code>--ys-background</code>, <code>foreground</code>, <code>muted</code>, <code>border</code>,{" "}
         <code>header</code>, <code>hover</code>, <code>accent</code>, <code>accent-foreground</code> and{" "}

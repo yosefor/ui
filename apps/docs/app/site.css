@@ -5,7 +5,7 @@
   --muted: #5b7089;
   --line: #dce4ee;
   --code: #f8fafc;
-  --link: #2967aa;
+  --link: var(--ys-accent, #2967aa);
 }
 
 [data-theme="dark"] {
@@ -15,7 +15,7 @@
   --muted: #96a7bc;
   --line: #2a3546;
   --code: #131a24;
-  --link: #7db4ee;
+  --link: var(--ys-accent, #7db4ee);
 }
 
 * {
@@ -32,7 +32,7 @@ body {
 
 .site-header,
 main {
-  width: min(64rem, 100% - 2rem);
+  width: min(72rem, 100% - 2rem);
   margin-inline: auto;
 }
 
@@ -114,7 +114,7 @@ pre {
   margin: 1rem 0;
   padding: 1rem;
   border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border-radius: var(--ys-radius, 0.75rem);
   background: var(--code);
   font-size: 0.875rem;
   line-height: 1.55;
@@ -181,4 +181,228 @@ pre {
 .fields label {
   font-size: 0.8125rem;
   color: var(--muted);
+}
+
+/* ---- The header's list of components, which looks like the table's menus. */
+
+.widgets {
+  position: relative;
+}
+
+.site-header .widgets > button {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: inherit;
+}
+
+.widgets > .ys-menu {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 0.5rem);
+  /* Its names start where the button's does. */
+  inset-inline-start: calc(var(--_edge) * -1);
+}
+
+.widgets > .ys-menu:not([hidden]) {
+  display: grid;
+}
+
+.site-header .widgets [aria-current] {
+  color: var(--link);
+}
+
+/* ---- The home page: a headline, then rows of words beside the real thing. */
+
+.home h1 {
+  max-width: 12em;
+  margin: clamp(1.5rem, 5vw, 4rem) 0 0;
+  font-size: clamp(2.75rem, 7.2vw, 5.75rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.lead {
+  margin: 1.5rem 0 clamp(2.5rem, 6vw, 5rem);
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  color: var(--muted);
+}
+
+.lead a {
+  color: var(--text);
+  text-decoration-color: var(--link);
+  text-underline-offset: 0.2em;
+}
+
+.lead a:hover {
+  color: var(--link);
+}
+
+.home a:focus-visible,
+.install button:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.part {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  gap: 1.5rem 4rem;
+  align-items: start;
+}
+
+section.part {
+  scroll-margin-top: 1rem;
+  margin-top: 5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.about {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.about > * {
+  margin: 0;
+}
+
+.about h2 {
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.about > code {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.home :is(.about, .aside) a {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+}
+
+.aside {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.aside.end {
+  margin: 5rem 0 0;
+}
+
+.install {
+  border: 1px solid var(--line);
+  border-radius: var(--ys-radius, 0.75rem);
+  background: var(--code);
+}
+
+.install-line {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 1rem;
+}
+
+.install-line + .install-line {
+  border-top: 1px solid var(--line);
+}
+
+.install-line > code {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.install-note {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* As wide as "Copied", so saying so moves nothing. */
+.install button:not(.ys-dropdown-box) {
+  min-width: 3.25rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: end;
+  color: var(--link);
+  cursor: pointer;
+}
+
+.uses {
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+  gap: 1.25rem 1.5rem;
+  align-items: center;
+  font-size: 0.875rem;
+}
+
+.uses > .ys-dropdown {
+  justify-self: start;
+}
+
+.uses label {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.uses p {
+  margin: 0;
+}
+
+@media (max-width: 60rem) {
+  .part {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about {
+    max-width: 36rem;
+  }
+
+  section.part {
+    margin-top: 3.5rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .install-line {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding-block: 0.75rem;
+  }
+
+  .install-line > code {
+    flex-basis: 100%;
+  }
+
+  .install button:not(.ys-dropdown-box) {
+    margin-inline-start: auto;
+  }
+
+  .uses {
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+  }
+
+  .uses p {
+    grid-column: 1 / -1;
+    margin-bottom: 1.25rem;
+    color: var(--muted);
+  }
 }

@@ -3,6 +3,8 @@ import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import Link from "next/link";
 
+import { Widgets } from "@/components/widgets";
+
 import "@yosefschwartz/ui/styles.css";
 import "./site.css";
 
@@ -25,8 +27,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <Link href="/">Yosef&apos;s UI</Link>
           <nav>
             <Link href="/#install">Install</Link>
-            <Link href="/table">Table</Link>
-            <Link href="/dropdown">Dropdown</Link>
+            <Widgets />
             <a href="https://github.com/yosefor/ui">GitHub</a>
             <button id="theme" type="button">
               Light / dark
