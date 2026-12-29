@@ -13,6 +13,7 @@ npm install @yosefschwartz/ui
 | Table | `@yosefschwartz/ui/table` | Click a column's name to sort by it or filter on it. Runs in the browser. |
 | Table in the URL | `@yosefschwartz/ui/next` | The same table for a Next.js server component, with the view in the URL. |
 | Dropdown | `@yosefschwartz/ui/dropdown` | A thin control that picks one option. Past ten options, it opens as a search. |
+| Segmented control | `@yosefschwartz/ui/segmented-control` | A few options side by side, with a highlight that slides to the picked one. |
 
 `@yosefschwartz/ui/table/query` has the sorting, filtering and URL parsing alone, with no React.
 
